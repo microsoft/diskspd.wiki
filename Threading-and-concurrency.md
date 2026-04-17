@@ -24,13 +24,13 @@ The `-F` parameter is especially useful for balancing the workload on multiproce
 
 The `-F` and `-t` parameters are mutually exclusive. Figure 1 and Figure 2 illustrate the differences between `-t` and `-F`.
 
-![Figure 1](Figure-1.png)
+> ![Figure 1](Figure-1.png)
+>
+> Figure 1. Threads specified with the `-F` (`-F3`) fixed threads parameter
 
-Figure 1. Threads specified with the `-F` (`-F3`) fixed threads parameter
-
-![Figure 2](Figure-2.png)
-
-Figure 2. Threads specified with the `-t` (`-t3`) per-target threads parameter
+> ![Figure 2](Figure-2.png)
+>
+> Figure 2. Threads specified with the `-t` (`-t3`) per-target threads parameter
 
 ## Thread stride
 
@@ -50,15 +50,15 @@ or
 
 `diskspd -t3 -T1b -b4K -s3b c:\testfile`
 
-![Figure 3](Figure-3.png)
-
-Figure 3. Accessing the file from multiple threads
+> ![Figure 3](Figure-3.png)
+>
+> Figure 3. Accessing the file from multiple threads
 
 All the used parameters are also explained in Figure 4.
 
-![Figure 4](Figure-4.png)
-
-Figure 4. Parameters: base file offset (B), block size (b), stride size (s) and offset between threads (T)
+> ![Figure 4](Figure-4.png)
+>
+> Figure 4. Parameters: base file offset (B), block size (b), stride size (s) and offset between threads (T)
 
 In the previous example, while the pattern is suggestive, there is no interlock between the threads to maintain a strictly sequential pattern of access to the storage (see [Test sequential I/O](Customizing-tests#test-sequential-io)). It is possible due to thread scheduling that the pattern could separate over time, with one or more threads falling behind or racing ahead of their peers.
 
@@ -85,9 +85,9 @@ At the time the test starts, each thread begins issuing I/O up to its limit crea
 
 For sequential I/O, by default the next operation will be issued with respect to the most recent I/O operation started within the same thread. Figure 5 shows an example of this behavior with three outstanding I/Os per thread (`-o3`) and a sequential stride equal to the block size (`-s`). The next I/O operation will start at the offset immediately after I/O #3, which is marked with a dashed line.
 
-![Figure 5](Figure-5.png)
-
-Figure 5. Overlapped I/O (`-o3`)
+> ![Figure 5](Figure-5.png)
+>
+> Figure 5. Overlapped I/O (`-o3`)
 
 The sequential I/O process can be explained with the following pseudo-code. Each thread has its own `lastFileOffset` variable.
 
@@ -101,9 +101,9 @@ UINT64 GetNextOffset()
 
 This behavior changes with the `-p` parameter for parallel sequential I/Os. When used, the offset of the next I/O operation is calculated by using the offset of the I/O operation that has just finished instead of the most recent I/O operation that started. Figure 6 shows how the `-p` parameter changes the behavior with three I/Os per thread (`-o3`) and a sequential stride equal to the block size (`-s`).
 
-![Figure 6](Figure-6.png)
-
-Figure 6. I/O dispatch pattern of the `-p` parameter (at `-o3`)
+> ![Figure 6](Figure-6.png)
+>
+> Figure 6. I/O dispatch pattern of the `-p` parameter (at `-o3`)
 
 In the figure above, the primed I/Os (marked with prime symbols) indicate the sequence of completion and dispatch, for example that I/O 2'' was issued on the completion of I/O 2'. At the time the diagram stops the three outstanding I/Os are 1', 2'' and 3.
 
