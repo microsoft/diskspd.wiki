@@ -19,4 +19,4 @@ Note that there also some additional examples in Section 3 when describing more 
 | Limit IOPS to 1000 per thread | `diskspd -c1G -b4K -o32 -t1 -w50 -g1000i -d60 -Sh testfile.dat` |
 | Create a text profile from a set of parameters | `diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rptext > profile.txt` |
 | Create an XML profile from a set of parameters | `diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rpxml *1 *2 > profile.xml` |
-| Substitute target files from a previously created XML profile (see above) | `diskspd -Xprofile.xml file1.dat, file2.dat` |
+| Substitute target files from a previously created XML profile (see above) | `diskspd -Xprofile.xml file1.dat file2.dat` |
