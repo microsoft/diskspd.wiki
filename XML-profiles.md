@@ -24,7 +24,7 @@ Template targets are stated as `*<number>` (`*1`, `*2`, ...) instead of literal 
 
 Example:
 
-`diskspd -d60 -Xprof.xml first.bin second.bin`
+> `diskspd -d60 -Xprof.xml first.bin second.bin`
 
 Here, `first.bin` will replace `*1` and `second.bin` replaces `*2` in `prof.xml`. All timespans will be set to run for 60 seconds of measurement as well.
 
@@ -39,11 +39,11 @@ The `-Rp` prefix outputs the fully resolved profile (from command line or XML in
 
 For example, to just get a text profile description:
 
-`diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rp`
+> `diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rp`
 
 To create an XML profile with template targets:
 
-`diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rpxml *1 *2 > profile.xml`
+> `diskspd -t1 -o4 -b4k -r4k -w0 -Sh -D -d60 -L -c1G -Rpxml *1 *2 > profile.xml`
 
 ## Creating an XML profile from results
 

@@ -4,19 +4,19 @@ The following sections explain how DiskSpd manages threads, I/O queuing, and CPU
 
 One thread can run a test against more than one target (file, physical drive, partition). The total number of threads can be set with the `-F` (fixed threads) parameter. For example, the following command uses two threads, each accessing five files:
 
-`diskspd -F2 -o2 file1 file2 file3 file4 file5`
+> `diskspd -F2 -o2 file1 file2 file3 file4 file5`
 
 In this example, `-F2` causes only two threads to be created. Each thread will access all of the files, with two outstanding operations per target (-o2). As a result, there are 5 x 2 = 10 outstanding operations per thread and 2 x 10 = 20 total operations.
 
 By contrast, the `-t` (per-target threads) parameter creates sets of threads which only access a specific target.
 
-`diskspd -t2 -o2 file1 file2 file3 file4 file5`
+> `diskspd -t2 -o2 file1 file2 file3 file4 file5`
 
 In this example, the `-t2` parameter causes two threads per target to be started, for 5 x 2 = 10 total threads with two outstanding operations each. Again, this would produce 2 x 10 = 20 total operations.
 
 The `-O` parameter can be used to specify the number of outstanding operations per fixed thread rather than per target. For example, the following command uses two threads, each accessing five files with a total of four requests outstanding per thread:
 
-`diskspd -F2 -O4 file1 file2 file3 file4 file5`
+> `diskspd -F2 -O4 file1 file2 file3 file4 file5`
 
 In this example before each operation is issued a file to target will be randomly chosen.
 
@@ -44,11 +44,11 @@ Figure 3 shows an example of access with a stride creating an interleaved patter
 
 To get such a pattern, thread stride (`-T`) must be equal to block size (`-b`) and sequential stride size (`-s`) must equal the number of threads (in this case 3) times the block size. This is a case where specifying strides in units of blocks can be more concise. Either of the following commands will produce that pattern:
 
-`diskspd -t3 -T4k -b4k -s12k C:\testfile`
+> `diskspd -t3 -T4k -b4k -s12k C:\testfile`
 
 or
 
-`diskspd -t3 -T1b -b4K -s3b c:\testfile`
+> `diskspd -t3 -T1b -b4K -s3b c:\testfile`
 
 > ![Figure 3](Figure-3.png)
 >
@@ -64,7 +64,7 @@ In the previous example, while the pattern is suggestive, there is no interlock 
 
 A second use case for thread stride is to create multiple spatially separated sequential streams on a target:
 
-`diskspd -c3G -t3 -T1G -b4K -s c:\testfile`
+> `diskspd -c3G -t3 -T1G -b4K -s c:\testfile`
 
 This pattern will create a 3GiB file and three threads, with each thread starting I/O at succeeding 1GiB intervals.
 * Thread 1: 0, 4KiB, 8KiB, …
@@ -73,7 +73,7 @@ This pattern will create a 3GiB file and three threads, with each thread startin
 
 Thread stride need not be a multiple of sequential strides (or vice versa). When the end of file is encountered, access wraps back to the beginning at an offset such that each thread will reproduce the same I/O offsets on its next sweep through the target. In the earlier examples each thread will loop back to 0 (zero). Consider the following counter-example:
 
-`diskspd -c3G -t3 -T13k -b4K -s c:\testfile`
+> `diskspd -c3G -t3 -T13k -b4K -s c:\testfile`
 
 In this case, the second thread will loop back to offset 1K and then produce 5K, 9K, before returning to 13K and continuing through the file again.
 
@@ -224,19 +224,19 @@ Another exception are rate limits specified with the `-g` parameter, a throughpu
 
 The following example limits each thread to 1000 IOPS of 4KiB blocks:
 
-`diskspd -c1G -b4K -o32 -t1 -w50 -g1000i -d60 -Sh testfile.dat`
+> `diskspd -c1G -b4K -o32 -t1 -w50 -g1000i -d60 -Sh testfile.dat`
 
 The next example targets 80 bytes/millisecond. This is 80,000 bytes/second and at 8KiB/IO yields an effective target of ~9.8 IOPS.
 
-`diskspd -t1 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1`
+> `diskspd -t1 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1`
 
 By adding a second file, this doubles the total I/O target to 160,000 bytes/second, or ~19.5 IOPS.
 
-`diskspd -t1 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1 c:\test2`
+> `diskspd -t1 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1 c:\test2`
 
 Adding a second thread doubles the total I/O target again to 320,000 bytes/second, or ~39.1 IOPS.
 
-`diskspd -t2 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1 c:\test2`
+> `diskspd -t2 -o1 -s8k -b8k -Sh -w100 -g80 c:\test1 c:\test2`
 
 The precision of rate limits can be affected by thread scheduling, total CPU consumption, instantaneous storage latency and other factors. Longer total test times will generally converge on the requested rate limits. If rate limits aren't reached, consider providing additional outstanding I/Os (`-o`) to threads, dividing work across adding additional threads (`-t` or `-F`) or, as appropriate to test goals, adding targets.
 

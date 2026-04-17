@@ -83,17 +83,17 @@ By default, I/O is issued across the entire target.
 
 For example, the following command runs a 10 second test on physical drive 1 with a block size of 8KiB and skips the first 10 blocks (80KiB):
 
-`diskspd -b8K -B10b #1`
+> `diskspd -b8K -B10b #1`
 
 When both base and length are specified, only the range `[base, base+length)` is tested.
 
-`diskspd -b4K -B1G:2G -r #1`
+> `diskspd -b4K -B1G:2G -r #1`
 
 This tests random 4KiB I/O to the 2GiB range starting at offset 1GiB.
 
 The `-f` parameter can also be used to specify a maximum target offset; `-Bbase -f(base+length)` is the same as `-Bbase:length`. This tests the same range as the previous example:
 
-`diskspd -b4k -B1G -f3G -r #1`
+> `diskspd -b4k -B1G -f3G -r #1`
 
 ## Limit the total number of threads
 
@@ -132,7 +132,7 @@ Use the `-c` parameter to indicate that the target files to be used in testing s
 
 For example, the following command creates two 100 MiB files, c:\test1 and d:\test2 and runs a 20 second read test on both files:
 
-`diskspd -c100M -d20 c:\test1 d:\test2`
+> `diskspd -c100M -d20 c:\test1 d:\test2`
 
 When creating files, DiskSpd ensures that the valid data length as tracked by the file system is the same as the size of the file prior to starting test operations. If possible, an optimized fast path is taken using the Windows [SetFileValidData](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfilevaliddata) function. However, if the test is run in a security context which does not have access to the SeManageVolumePrivilege privilege that the function requires, the file must be written through once prior to test operations which may take significant time for large files. See the Windows SetFileValidData function reference for more information. Administrative contexts generally have access to this privilege.
 
@@ -204,7 +204,7 @@ Furthermore, ETW data will be time stamped using the high-resolution Query Perfo
 
 The following command instructs DiskSpd to display trace data for physical disk I/O events and registry events:
 
-`diskspd -eDISK_IO -eREGISTRY testfile.dat`
+> `diskspd -eDISK_IO -eREGISTRY testfile.dat`
 
 The test will return data similar to the following:
 ```
@@ -268,15 +268,15 @@ DiskSpd provides Event Tracing for Windows (ETW) events. When tracing is enabled
 
 To capture the run-time and statistics events, the [Windows Performance Recorder (WPR)](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder) can be used with the [diskspd.wprp](https://github.com/Microsoft/diskspd/blob/master/diskspd.wprp) profile:
 
-`wpr -start diskspd.wprp!DiskSpd.Light`
+> `wpr -start diskspd.wprp!DiskSpd.Light`
 
 After running DiskSpd the trace can be stopped using the following command:
 
-`wpr -stop diskspd.etl`
+> `wpr -stop diskspd.etl`
 
 If more detailed information is required, WPR can be configured to capture verbose tracing:
 
-`wpr -start diskspd.wprp!DiskSpd.Verbose`
+> `wpr -start diskspd.wprp!DiskSpd.Verbose`
 
 The ETL trace can then be analyzed using tools such as the [Windows Performance Analyzer (WPA)](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer).
 
