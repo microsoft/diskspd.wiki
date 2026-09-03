@@ -1,6 +1,8 @@
-On completion, DiskSpd will provide a description of the test and a set of results. By default, this will be a human-readable text summary which can also be explicitly specified as `-Rtext`. An XML summary can be requested with `-Rxml`. The XML summary also contains a summary of the system configuration (processor topology, run start time, DiskSpd version) and the full configuration of the test in an XML format. The XML summary can then be used to convert command line parameters to their XML equivalents and subsequently passed to the `-X` parameter.
+On completion, DiskSpd will provide a description of the test and a set of results. By default, this will be a human-readable text summary which can also be explicitly specified as `-Rtext`. An XML summary can be requested with `-Rxml`. The XML summary also contains the system configuration (processor name and topology, cache topology, run start time, DiskSpd version) and the full configuration of the test in an XML format. The XML summary can then be used to convert command line parameters to their XML equivalents and subsequently passed to the `-X` parameter. `-Rs` reports system information without running a test.
 
 DiskSpd provides per-thread per-target statistics on data read and written by each thread in terms of total bytes, bandwidth and IOPs. In addition, any requested NT Kernel Logger events and a per-processor CPU utilization summary are also provided.
+
+When IoRing is used, results include the configured batch size and buffer-registration mode along with submission statistics. Results also record the effective affinity and I/O buffer separation selected after applying the system topology.
 
 There are two more advanced sets of statistics which DiskSpd can optionally collect:
 * latency, specified with the `-L` parameter

@@ -48,3 +48,16 @@ To create an XML profile with template targets:
 ## Creating an XML profile from results
 
 The XML result output (`-Rxml`) contains a `<Profile>…</Profile>` subsection describing the test. This section can be extracted, modified as needed, and provided to the `-X<path>` parameter to repeat or customize a test.
+
+## DISKSPD 2.3 profile elements
+
+DISKSPD 2.3 adds XML equivalents for the new command-line controls:
+
+* `<Affinity>` accepts `<Group Group="N" Mask="0x..."/>` entries.
+* `<AffinityTraversal Group="Fill|Span" Efficiency="Unordered|PFirst|EFirst|FillPFirst|FillEFirst">Cpu|CoreAware</AffinityTraversal>` controls CPU traversal and ordering.
+* `<BufferSeparation>` accepts `SystemDefault` or `PDECacheLine`.
+* `<CompletionDepth>` sets the I/O completion-port dequeue depth.
+* `<IoRing>` contains `<IoRingBatchSize Percent="true|false">` and `<UseRegBuffer>`.
+* Target `<BypassIO>` accepts `Partial` or `Full`.
+
+Profile XML records requested configuration. Result XML also reports effective values, such as effective affinity and buffer separation, after system topology has been applied.

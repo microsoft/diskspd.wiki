@@ -32,6 +32,15 @@ SATA HDDs will generally not honor write through intent on individual I/Os. Devi
 
 The `-Sr` parameter is specific to running tests over remote file systems such as SMB and disables the local cache while leaving the remote system's cache enabled. This can be useful when investigating the remote file system's wire transport performance and behavior, allowing a wire-limited read test to occur without needing extremely fast storage subsystems. This can be combined with `w` (`-Srw`) to specify write-through on the server.
 
+### Use BypassIO
+
+BypassIO can bypass file-system, volume, and storage-stack filters on supported versions of Windows. It supports read operations with unbuffered I/O (`-Su`); it cannot be combined with writes or memory-mapped I/O.
+
+* `-Sy` allows the test to continue when file-system filters are bypassed but volume or storage filters prevent full bypass.
+* `-SY` requires full bypass and fails the test when either stack cannot be bypassed.
+
+DiskSpd reports the driver that prevents bypass when that information is available.
+
 ## Set random or sequential access hints
 The `–f<rst>` parameters result in the random-access, sequential-only and/or temporary file hints being indicated to the operating system when opening the targets.
 
@@ -148,6 +157,8 @@ IMPORTANT: The optimized fast path for extending valid data length may expose pr
 
 ## Separate buffers for read and write operations
 Each thread allocates a separate buffer for read I/O operations and write I/O operations. The reason for having one buffer per thread instead of having one buffer for all of the threads is to speed up processing in NUMA systems. Threads should use memory from the node on which they are running because that is faster than accessing memory from a different node. Separate buffers should also increase the chances of cache locality.
+
+The `-bs` option controls separation between thread I/O buffers. `-bsp` (default) separates buffers so that their page-table entries do not share a processor-cache line. `-bsn` uses the system-default allocation layout. The effective separation is recorded in result output.
 
 ## Specifying write entropy
 Separate buffers are used for reads and writes so that read operations won't overwrite the write buffer contents.  The write buffer is initialized with a repeating byte pattern of 0x00, 0x01, 0x02, … 0xFF, 0x00, 0x01, 0x02 and so forth. The `-Z` parameter instead causes these buffers to be zeroed at the start of the test.

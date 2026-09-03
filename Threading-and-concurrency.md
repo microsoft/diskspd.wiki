@@ -117,6 +117,10 @@ UINT64 GetNextOffset(struct IO *completedIO)
 
 The `-p` option creates a very specific pattern perhaps most suitable for cache stress and its effect should be carefully considered before use in a test. The `-p` option is ignored if `-r` is specified and makes sense only with `-o2` or greater.
 
+### Completion batching
+
+In the default I/O completion-port mode, `-oc<count>` sets the maximum number of completions dequeued at once. The valid range is 1-16 and the default is 16. This controls completion processing independently of the outstanding-I/O count set by `-o` or `-O`. It cannot be combined with completion routines (`-x`).
+
 ## Thread Operation
 
 Threads run their IO independently with a total number of IO requests as stated in the previous section. Absent rate limits (`-g`) this means that an I/O operation is restarted as soon as it completes.
@@ -151,6 +155,12 @@ thread {
     }
 }
 ```
+
+### IoRing
+
+The `-u[n]<batchsize>[p]` option uses IoRing instead of an I/O completion port. Registered buffers are used by default; `n` selects unregistered buffer references. The batch size controls how many requests are queued before each submission. It can be an absolute request count or, with the `p` suffix, a percentage of the outstanding requests. Plain `-u` uses a batch size of 25%.
+
+IoRing is available only on versions of Windows that provide the interface. It cannot be combined with completion routines or memory-mapped I/O.
 
 With completion routines (`-x`) the asynchronous model changes so that I/O is reissued from the completion routine. In this case, the thread's primary work is done after issuing all of the workitems. The completion routines reissue the completed IO until the end of the test is signaled.
 ```
@@ -252,19 +262,28 @@ When using completion routines, the next I/O is dispatched from the completion r
 
 ## CPU affinity
 
-Thread rescheduling between processors can produce inconsistent results during performance testing. For that reason, DiskSpd by default affinitizes all of its threads to CPU cores in a round-robin manner starting at logical CPU 0 in Processor Group 0, assigning one thread per CPU in that group and so forth for each subsequent Processor Group in the system. If there are more threads than logical CPUs, assignment returns to CPU 0 in Processor Group 0 and the process repeats until all threads are assigned.
+Thread rescheduling between processors can produce inconsistent results during performance testing. For that reason, DiskSpd by default affinitizes its threads in a round-robin manner, filling each Processor Group before moving to the next. On heterogeneous systems, P-cores are ordered before E-cores within each group. If there are more threads than available logical CPUs, assignment repeats from the beginning.
 
 This default behavior is the same as `-ag` and can be explicitly specified as such. This default affinity can be turned off by the `-n` parameter.
 
-Advanced CPU affinity can be turned on by using the `-a` parameter with a specific processor group and CPU number ordering: `g<group#>,<cpu#>,<cpu#>,...` Threads will be affinitized to the specified CPUs in a round-robin manner until all threads are assigned.
-* Multiple `-a` specifications can be made on the same command line; they accumulate in the order specified.
-* Multiple `g#,#[,#,…]` specifications can be made within the same switch; the following are equivalent:
-  * `-ag0,0,1,2,g1,0,1,2`
-  * `-ag0,0,1,2 -ag1,0,1,2`
-* The number of CPUs can differ from the number of threads.
+Affinity policy can be changed without constructing explicit masks:
+
+* `-ac` is core-aware: one thread is assigned per physical core before additional SMT siblings are used.
+* `-as` spans processor groups instead of filling them one at a time.
+* `-ap` places P-cores first within each assignment pass (default); `-aP` fills all P-core passes before E-cores.
+* `-ae` and `-aE` are the corresponding E-core-first policies.
+* `-aup` disables efficiency-class ordering.
+
+These options compose. For example, `-acsE` uses core-aware traversal, spans groups, and fills E-cores first.
+
+Explicit affinity uses `-a` with processor groups and CPU masks. CPU ranges are accepted and multiple specifications accumulate in order:
+
+* `-a0,1,2` selects CPUs 0-2 in group 0.
+* `-ag0,0-10,15-20` selects two ranges in group 0.
+* `-ag1 -ag0` selects whole group 1 followed by whole group 0.
 
 Group number can be omitted on small, single group systems.
 
 The processor group topology of the system — including Socket, NUMA, Core, and Power Efficiency Class (big/little core) information — along with the active/inactive processor mask is provided in the `<System>` element of the XML output results. In text results, the hierarchy of processor topology elements are displayed when more than one is present (e.g. multi-group, multi-socket systems) alongside the CPU utilization for the test.
 
-**NOTE**: Efficiency classes (big/little cores) can have major impact on results. When working on heterogeneous systems be aware of core properties in combination with thread affinity rules.
+**NOTE**: Efficiency classes (big/little cores) can have major impact on results. When effective affinity includes more than one efficiency class, DiskSpd reports a warning. Always record the affinity policy with results from heterogeneous systems.
