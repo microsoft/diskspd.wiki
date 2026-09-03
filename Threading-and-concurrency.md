@@ -160,7 +160,7 @@ thread {
 
 The `-u[n]<batchsize>[p]` option uses IoRing instead of an I/O completion port. Registered buffers are used by default; `n` selects unregistered buffer references. The batch size controls how many requests are queued before each submission. It can be an absolute request count or, with the `p` suffix, a percentage of the outstanding requests. Plain `-u` uses a batch size of 25%.
 
-IoRing is available only on versions of Windows that provide the interface. It cannot be combined with completion routines or memory-mapped I/O.
+IoRing requires Windows 11 or later. DiskSpd requests IoRing version 3, which is required for registered buffers, and does not fall back to an earlier version. It cannot be combined with completion routines or memory-mapped I/O.
 
 With completion routines (`-x`) the asynchronous model changes so that I/O is reissued from the completion routine. In this case, the thread's primary work is done after issuing all of the workitems. The completion routines reissue the completed IO until the end of the test is signaled.
 ```
@@ -188,7 +188,7 @@ completionRoutine(workitem) {
 
 ```
 
-In the case of single IO requests, (`-o1`), DiskSpd does not use asynchronous I/O. Instead, operations are synchronously executed in a loop as demonstrated by the following pseudo-code:
+In the case of single IO requests (`-o1`), when IoRing (`-u`) is not in use, DiskSpd does not use asynchronous I/O. Instead, operations are synchronously executed in a loop as demonstrated by the following pseudo-code:
 ```
 SetThreadIdealProcessor
 AffinitizeThread
@@ -280,10 +280,12 @@ Explicit affinity uses `-a` with processor groups and CPU masks. CPU ranges are 
 
 * `-a0,1,2` selects CPUs 0-2 in group 0.
 * `-ag0,0-10,15-20` selects two ranges in group 0.
-* `-ag1 -ag0` selects whole group 1 followed by whole group 0.
+* `-ag1 -ag0` selects whole groups 1 and 0.
+
+Specification order is the final tiebreaker. The group fill/span, core-aware, and efficiency-class policies are applied to the CPUs selected by `-a`. On heterogeneous systems, the default P-core-first policy can therefore reorder an explicit CPU list. Use `-aup` to assign strictly in the order specified.
 
 Group number can be omitted on small, single group systems.
 
 The processor group topology of the system — including Socket, NUMA, Core, and Power Efficiency Class (big/little core) information — along with the active/inactive processor mask is provided in the `<System>` element of the XML output results. In text results, the hierarchy of processor topology elements are displayed when more than one is present (e.g. multi-group, multi-socket systems) alongside the CPU utilization for the test.
 
-**NOTE**: Efficiency classes (big/little cores) can have major impact on results. When effective affinity includes more than one efficiency class, DiskSpd reports a warning. Always record the affinity policy with results from heterogeneous systems.
+**NOTE**: Efficiency classes (big/little cores) can have major impact on results. When effective affinity includes more than one efficiency class, DiskSpd emits a `NOTE` identifying the P-core and E-core CPUs in use. Always record the affinity policy with results from heterogeneous systems.

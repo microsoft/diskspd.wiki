@@ -8,7 +8,7 @@ A warm up time may also be specified, during which the specified I/O requests ar
 A cool-down period can be specified using the `-C` parameter; for example, `-C5` adds a 5 second cool-down period. The default cool-down time is 0 seconds. A use case for cool-down is to ensure that, especially in multi-system tests, all instances of DiskSpd are active during each instance's measurement period. Specify a cool-down which is at least as long as the time taken to launch the DiskSpd instances on the systems providing the test.
 
 ## Control caching
-To control software (operating system) and hardware caching, use the `-S` parameter. There are five modifiers that can be applied:
+To control software (operating system) and hardware caching, use the `-S` parameter. The following caching modifiers can be applied:
 * `<none>`: `-S` in isolation is equivalent to `-Su` (see below)
 * `b`: enables software caching; this is the default
 * `h`: disables software caching and sets write-through I/O
@@ -34,7 +34,7 @@ The `-Sr` parameter is specific to running tests over remote file systems such a
 
 ### Use BypassIO
 
-BypassIO can bypass file-system, volume, and storage-stack filters on supported versions of Windows. It supports read operations with unbuffered I/O (`-Su`); it cannot be combined with writes or memory-mapped I/O.
+BypassIO can bypass file-system, volume, and storage-stack filters. It requires Windows 11 or later and NTFS. It supports read operations with unbuffered I/O (`-Su`); it cannot be combined with writes or memory-mapped I/O.
 
 * `-Sy` allows the test to continue when file-system filters are bypassed but volume or storage filters prevent full bypass.
 * `-SY` requires full bypass and fails the test when either stack cannot be bypassed.
@@ -158,7 +158,7 @@ IMPORTANT: The optimized fast path for extending valid data length may expose pr
 ## Separate buffers for read and write operations
 Each thread allocates a separate buffer for read I/O operations and write I/O operations. The reason for having one buffer per thread instead of having one buffer for all of the threads is to speed up processing in NUMA systems. Threads should use memory from the node on which they are running because that is faster than accessing memory from a different node. Separate buffers should also increase the chances of cache locality.
 
-The `-bs` option controls separation between thread I/O buffers. `-bsp` (default) separates buffers so that their page-table entries do not share a processor-cache line. `-bsn` uses the system-default allocation layout. The effective separation is recorded in result output.
+The `-bs` option controls separation between thread I/O buffers. `-bsp` (default) separates buffers so that their page-table entries do not share a processor-cache line. `-bsn` uses the system-default allocation layout. The effective separation is recorded in result output. Large pages (`-l`) take priority over buffer separation.
 
 ## Specifying write entropy
 Separate buffers are used for reads and writes so that read operations won't overwrite the write buffer contents.  The write buffer is initialized with a repeating byte pattern of 0x00, 0x01, 0x02, … 0xFF, 0x00, 0x01, 0x02 and so forth. The `-Z` parameter instead causes these buffers to be zeroed at the start of the test.

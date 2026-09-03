@@ -12,6 +12,7 @@
 3. [Customizing tests](Customizing-tests)
    * [Set a test duration](Customizing-tests#set-a-test-duration)
    * [Control caching](Customizing-tests#control-caching)
+     * [Use BypassIO](Customizing-tests#use-bypassio)
    * [Set random or sequential access hints](Customizing-tests#set-random-or-sequential-access-hints)
    * [Block Size](Customizing-tests#block-size)
    * [Test random I/O](Customizing-tests#test-random-io)
